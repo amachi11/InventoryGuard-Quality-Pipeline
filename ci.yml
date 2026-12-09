@@ -1,0 +1,29 @@
+name: Inventory Quality Gate
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.11', '3.12']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Run regression tests
+        run: python -m unittest -v
+      - name: Generate inventory report
+        run: python report.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: inventory-report-${{ matrix.python }}
+          path: inventory_report.json
